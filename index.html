@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5B2A86">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Valesan Consulta</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Pantalla de bloqueo / carga de datos -->
+<section id="lock" class="lock">
+  <img src="logo.png" alt="" class="lock-logo">
+  <h1>Valesan Consulta</h1>
+  <p class="muted" id="lockInfo">Consulta de presupuestos, facturas y clientes.</p>
+  <div id="lockBio" class="stack hidden">
+    <button class="btn primary big" id="btnBio">Entrar con huella</button>
+    <button class="btn link" id="btnUsePass">Usar la contraseña</button>
+  </div>
+  <div id="lockPass" class="stack hidden">
+    <input type="password" id="pass" placeholder="Contraseña de la consulta" autocomplete="current-password">
+    <button class="btn primary big" id="btnPass">Entrar</button>
+  </div>
+  <div id="lockLoad" class="stack hidden">
+    <p class="muted small">Elige el archivo <b>Valesan_Consulta.vsc</b> que Valesan guarda en tu OneDrive.</p>
+    <label class="btn primary big file">Cargar datos<input type="file" id="fileFirst" accept=".vsc,application/json,text/plain"></label>
+  </div>
+  <p class="error" id="lockError"></p>
+  <p class="muted tiny">Solo consulta. Los datos van cifrados y se guardan únicamente en este móvil.</p>
+</section>
+
+<!-- App -->
+<section id="app" class="hidden">
+  <header class="top">
+    <div>
+      <div class="top-title" id="topTitle">Resumen</div>
+      <div class="top-sub" id="topSub"></div>
+    </div>
+    <button class="icon-btn" id="btnLock" aria-label="Bloquear">🔒</button>
+  </header>
+  <div class="search-wrap hidden" id="searchWrap">
+    <input type="search" id="search" placeholder="Buscar…" autocomplete="off">
+    <div class="chips" id="chips"></div>
+  </div>
+  <main id="view"></main>
+  <nav class="tabs">
+    <button data-tab="home" class="on"><span>🏠</span>Resumen</button>
+    <button data-tab="inv"><span>🧾</span>Facturas</button>
+    <button data-tab="quo"><span>📝</span>Presupuestos</button>
+    <button data-tab="cus"><span>👤</span>Clientes</button>
+    <button data-tab="more"><span>⋯</span>Más</button>
+  </nav>
+</section>
+
+<!-- Detalle -->
+<div id="sheet" class="sheet hidden" role="dialog" aria-modal="true">
+  <div class="sheet-card">
+    <button class="sheet-close" id="sheetClose" aria-label="Cerrar">✕</button>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<input type="file" id="fileNew" class="hidden" accept=".vsc,application/json,text/plain">
+<script src="app.js"></script>
+</body>
+</html>
