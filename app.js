@@ -2,7 +2,7 @@
    Los datos llegan en un archivo .vsc cifrado (AES-256-GCM, clave PBKDF2-SHA256) que genera Valesan Facturación.
    Se guardan cifrados en este móvil (IndexedDB) y solo se descifran en memoria al entrar. */
 'use strict';
-const APP_VERSION = '1.1.1';
+const APP_VERSION = '1.2';
 const AAD = new TextEncoder().encode('valesan-consulta-1');
 const LOCK_AFTER_MS = 5 * 60 * 1000;     // se bloquea si pasa 5 minutos en segundo plano
 const PAGE = 60;
