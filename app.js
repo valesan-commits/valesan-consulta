@@ -2,7 +2,7 @@
    Los datos llegan en un archivo .vsc cifrado (AES-256-GCM, clave PBKDF2-SHA256) que genera Valesan Facturación.
    Se guardan cifrados en este móvil (IndexedDB) y solo se descifran en memoria al entrar. */
 'use strict';
-const APP_VERSION = '1.1';
+const APP_VERSION = '1.1.1';
 const AAD = new TextEncoder().encode('valesan-consulta-1');
 const LOCK_AFTER_MS = 5 * 60 * 1000;     // se bloquea si pasa 5 minutos en segundo plano
 const PAGE = 60;
@@ -333,7 +333,7 @@ async function renderMore() {
       <div class="k">Actualizados</div><div>${fdate(D.generated)} ${D.generated.slice(11, 16)}</div>
       <div class="k">Valesan</div><div>versión ${esc(D.version)}</div>
       <div class="k">Contenido</div><div>${D.invoices.length + D.hist.length} facturas · ${D.quotes.length} presupuestos · ${D.customers.length} clientes</div></div>
-      <p class="muted small">Para ver datos nuevos: en Valesan pulsa «Actualizar consulta ahora» (o cierra el programa) y aquí «Cargar datos nuevos». Elige <b>Valesan_Consulta.vsc</b> en tu OneDrive.</p>
+      <p class="muted small">Valesan actualiza el archivo solo después de cada cambio. Para ver los datos nuevos pulsa aquí «Cargar datos nuevos» y elige <b>Valesan_Consulta.vsc</b> en tu OneDrive.</p>
       <button class="btn primary big full" id="load">Cargar datos nuevos</button></div>
     <div class="box"><h3>Entrar con huella</h3>
       <p class="muted small">${hasBio ? 'Activada en este móvil.' : bio.supported() ? 'Desactivada.' : 'Este navegador no permite usar la huella.'}</p>
