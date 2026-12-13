@@ -105,3 +105,11 @@ a{color:var(--cus)}
 .rank{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
 .rank:last-child{border-bottom:none} .rank .pos{color:var(--muted);font-weight:700;text-align:center} .rank .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rank .r{text-align:right;font-weight:700;font-variant-numeric:tabular-nums} .rank .r small{display:block;color:var(--muted);font-weight:500;font-size:11px}
+
+/* 1.2: botón + y su menú */
+.icon-btn.plus{font-size:28px;font-weight:600;line-height:1;width:44px;height:44px;border-radius:50%;color:#5B2A86}
+.plus-menu{position:absolute;right:10px;top:100%;margin-top:4px;background:#fff;border:1px solid #E2E8F0;border-radius:14px;box-shadow:0 8px 24px rgba(15,23,42,.15);padding:6px;z-index:30;min-width:210px}
+.plus-menu button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;padding:12px 14px;font-size:16px;text-align:left;border-radius:10px;color:#0f172a}
+.plus-menu button:active{background:#F1F5F9}
+.plus-menu span{font-size:20px}
+.lock h1 .ver{font:inherit;color:inherit}

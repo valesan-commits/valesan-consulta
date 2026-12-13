@@ -1,5 +1,5 @@
 /* Guarda la app (no los datos) para que funcione sin conexión. Cambia VERSION al publicar cambios. */
-const VERSION = 'valesan-consulta-1.2';
+const VERSION = 'valesan-consulta-1.3';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'logo.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

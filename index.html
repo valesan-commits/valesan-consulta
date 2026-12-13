@@ -16,7 +16,7 @@
 <!-- Pantalla de bloqueo / carga de datos -->
 <section id="lock" class="lock">
   <img src="logo.png" alt="" class="lock-logo">
-  <h1>Valesan Consulta</h1>
+  <h1>Valesan Consulta <span class="ver" id="lockVer"></span></h1>
   <p class="muted" id="lockInfo">Consulta de presupuestos, facturas y clientes.</p>
   <div id="lockBio" class="stack hidden">
     <button class="btn primary big" id="btnBio">Entrar con huella</button>
@@ -42,7 +42,12 @@
       <div class="top-title" id="topTitle">Resumen</div>
       <div class="top-sub" id="topSub"></div>
     </div>
-    <button class="icon-btn" id="btnLock" aria-label="Bloquear">🔒</button>
+    <button class="icon-btn plus" id="btnPlus" aria-label="Más consultas" aria-expanded="false">+</button>
+    <div class="plus-menu hidden" id="plusMenu" role="menu">
+      <button data-tab="pur" role="menuitem"><span>🛒</span>Compras</button>
+      <button data-tab="sta" role="menuitem"><span>📊</span>Estadísticas</button>
+      <button data-tab="adm" role="menuitem"><span>🏢</span>Administradores</button>
+    </div>
   </header>
   <div class="search-wrap hidden" id="searchWrap">
     <input type="search" id="search" placeholder="Buscar…" autocomplete="off">

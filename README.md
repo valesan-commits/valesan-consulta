@@ -1,6 +1,6 @@
 # Valesan Consulta
 
-**Versión actual: 1.2** (13/12/2026)
+**Versión actual: 1.3** (13/12/2026)
 
 App de **solo consulta** para el móvil (presupuestos, facturas, clientes y resumen) de Valesan Facturación.
 

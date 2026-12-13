@@ -2,7 +2,7 @@
    Los datos llegan en un archivo .vsc cifrado (AES-256-GCM, clave PBKDF2-SHA256) que genera Valesan Facturación.
    Se guardan cifrados en este móvil (IndexedDB) y solo se descifran en memoria al entrar. */
 'use strict';
-const APP_VERSION = '1.2';
+const APP_VERSION = '1.3';
 const AAD = new TextEncoder().encode('valesan-consulta-1');
 const LOCK_AFTER_MS = 5 * 60 * 1000;     // se bloquea si pasa 5 minutos en segundo plano
 const PAGE = 60;
@@ -340,9 +340,11 @@ async function renderMore() {
       ${hasBio ? '<button class="btn" id="bioOff">Desactivar huella</button>' : bio.supported() ? '<button class="btn" id="bioOn">Activar huella</button>' : ''}</div>
     <div class="box"><h3>Este móvil</h3>
       <p class="muted small">Los datos se guardan cifrados solo en este móvil. Se bloquea al pasar 5 minutos fuera de la app.</p>
-      <button class="btn danger" id="wipe">Borrar los datos de este móvil</button></div>
+      <div class="stack"><button class="btn" id="lockNow">Bloquear ahora</button>
+      <button class="btn danger" id="wipe">Borrar los datos de este móvil</button></div></div>
     <p class="muted tiny center">Valesan Consulta ${APP_VERSION} · solo consulta</p>`;
   $('load').onclick = () => $('fileNew').click();
+  $('lockNow').onclick = () => showLock();
   if ($('bioOff')) $('bioOff').onclick = async () => { await kv.del('bio'); toast('Huella desactivada'); render(); };
   if ($('bioOn')) $('bioOn').onclick = async () => { try { await bio.enable(PASS); toast('Huella activada'); render(); } catch (e) { toast(e.name === 'NotAllowedError' ? 'Huella cancelada' : e.message); } };
   $('wipe').onclick = () => {
@@ -567,8 +569,17 @@ $('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) close
 $('btnPass').onclick = enterWithPassword;
 $('pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') enterWithPassword(); });
 $('btnBio').onclick = enterWithBio;
+$('lockVer').textContent = APP_VERSION;  // 1.3: versión visible al abrir
 $('btnUsePass').onclick = () => { $('lockBio').dataset.usePass = '1'; showLock(); };
-$('btnLock').onclick = () => showLock();
+// 1.2: el «+» de arriba abre Compras, Estadísticas y Administradores (sustituye al candado).
+const closePlus = () => { $('plusMenu').classList.add('hidden'); $('btnPlus').setAttribute('aria-expanded', 'false'); };
+$('btnPlus').onclick = (ev) => {
+  ev.stopPropagation();
+  const open = $('plusMenu').classList.toggle('hidden') === false;
+  $('btnPlus').setAttribute('aria-expanded', String(open));
+};
+$('plusMenu').onclick = (ev) => { const b = ev.target.closest('[data-tab]'); if (!b) return; ev.stopPropagation(); closePlus(); setTab(b.dataset.tab); };
+document.addEventListener('click', closePlus);
 $('btnBack').onclick = () => setTab('more');
 $('fileFirst').onchange = (e) => readFile(e.target);
 $('fileNew').onchange = (e) => readFile(e.target);
