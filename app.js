@@ -2,7 +2,7 @@
    Los datos llegan en un archivo .vsc cifrado (AES-256-GCM, clave PBKDF2-SHA256) que genera Valesan Facturación.
    Se guardan cifrados en este móvil (IndexedDB) y solo se descifran en memoria al entrar. */
 'use strict';
-const APP_VERSION = '1.4';
+const APP_VERSION = '1.5';
 const AAD = new TextEncoder().encode('valesan-consulta-1');
 const LOCK_AFTER_MS = 5 * 60 * 1000;     // se bloquea si pasa 5 minutos en segundo plano
 const PAGE = 60;
@@ -184,7 +184,8 @@ async function readFile(input) {
 
 /* ---------- Cálculos ---------- */
 const isRect = (i) => i.kind === 'Rectificativa';
-const isPending = (i) => ['Pendiente', 'Devuelta'].includes(i.coll) && i.status !== 'Rectificada' && !isRect(i);
+const isPending = (i) => ['Pendiente', 'Devuelta', 'Cobro parcial'].includes(i.coll) && i.status !== 'Rectificada' && !isRect(i);
+const owed = (i) => Math.max(0, (i.total || 0) - (i.paid || 0));  // 1.5: lo que falta (cobros parciales)
 const custName = (id) => (C.get(id) || {}).name || '';
 function allInvoices() {
   const own = D.invoices.map((i) => ({...i, own: true, name: custName(i.c), nif: (C.get(i.c) || {}).nif || ''}));
@@ -230,7 +231,7 @@ function renderHome() {
   const month = sums(inv.filter((i) => (i.date || '').startsWith(ym)));
   const year = sums(inv.filter((i) => (i.date || '').startsWith(y)));
   const pend = D.invoices.filter(isPending);
-  const pendT = pend.reduce((s, i) => s + i.total, 0);
+  const pendT = pend.reduce((s, i) => s + owed(i), 0);
   const open = D.quotes.filter((q) => q.status !== 'Facturado');
   const q = [1, 2, 3, 4].map((n) => {
     const inQ = (d) => (d || '').startsWith(y) && Math.ceil(+d.slice(5, 7) / 3) === n;
@@ -260,7 +261,7 @@ function collPill(i) {
   if (!i.own) return '<span class="pill p-grey">Programa anterior</span>';
   if (isRect(i)) return '<span class="pill p-bad">Rectificativa</span>';
   if (i.status === 'Rectificada') return '<span class="pill p-bad">Rectificada</span>';
-  const map = {Cobrada: 'p-ok', Pendiente: 'p-warn', Devuelta: 'p-bad', 'En remesa': 'p-blue', Anulada: 'p-grey'};
+  const map = {Cobrada: 'p-ok', Pendiente: 'p-warn', Devuelta: 'p-bad', 'En remesa': 'p-blue', 'Cobro parcial': 'p-blue', Anulada: 'p-grey'};
   return `<span class="pill ${map[i.coll] || 'p-grey'}">${esc(i.coll)}</span>`;
 }
 function invRow(i) {
@@ -458,7 +459,7 @@ function adminTable() {
   allInvoices().forEach((i) => {
     const c = custOfInvoice(i); if (!c.admin || !map[c.admin]) return;
     map[c.admin].all += i.base; if ((i.date || '').startsWith(y)) map[c.admin].year += i.base;
-    if (i.own && isPending(i)) map[c.admin].pend += i.total;
+    if (i.own && isPending(i)) map[c.admin].pend += owed(i);
   });
   return Object.values(map);
 }
@@ -509,6 +510,7 @@ function showInvoice(n) {
     <div class="tot"><span>Base imponible</span><span>${eur(own.base)}</span></div>
     ${Object.keys(rates).map((r) => `<div class="tot"><span>IVA ${esc(r)} %</span><span>${eur(Math.round(rates[r] * r) / 100)}</span></div>`).join('')}
     <div class="tot b"><span>Total</span><span>${eur(own.total)}</span></div>
+    ${own.paid > 0 && own.paid < own.total ? `<div class="tot"><span>Cobrado</span><span>${eur(own.paid)}</span></div><div class="tot"><span>Pendiente</span><span class="warnv">${eur(owed(own))}</span></div>` : ''}
     ${own.notes ? `<div class="d-sec">Observaciones</div><div class="note">${esc(own.notes)}</div>` : ''}`);
 }
 
@@ -538,7 +540,7 @@ function showCustomer(id) {
       ${c.email ? `<div class="k">Correo</div><div><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></div>` : ''}
       ${c.admin ? `<div class="k">Administrador</div><div>${esc(c.admin)}</div>` : ''}
       <div class="k">Facturado</div><div>${eur(sums(inv).total)} (${inv.length})</div>
-      ${pend.length ? `<div class="k">Pendiente</div><div><b class="warnv">${eur(pend.reduce((s, i) => s + i.total, 0))}</b></div>` : ''}
+      ${pend.length ? `<div class="k">Pendiente</div><div><b class="warnv">${eur(pend.reduce((s, i) => s + owed(i), 0))}</b></div>` : ''}
     </div>
     ${quo.length ? `<div class="d-sec">Presupuestos</div><div class="list">${quo.map(quoRow).join('')}</div>` : ''}
     ${inv.length ? `<div class="d-sec">Facturas</div><div class="list">${inv.slice(0, 40).map(invRow).join('')}</div>` : ''}`);
